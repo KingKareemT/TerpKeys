@@ -1,0 +1,8 @@
+# Normalize line endings for new development files
+* text=auto eol=lf
+
+# Preserve original Python application exactly
+legacy/terminal/** -text !eol
+
+# Preserve original reference documents exactly
+docs/reference/** -text !eol

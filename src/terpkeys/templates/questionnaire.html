@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Housing questions{% endblock %}
+{% block content %}
+<div class="wizard-shell">
+  {% if errors %}<div class="form-errors" role="alert" tabindex="-1"><h2>Check your answers</h2><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if submitted %}<p class="pending-message" role="status">Your answers passed validation. No housing results have been generated yet. Enable JavaScript to send them to the local recommendation service and view results.</p>{% endif %}
+  <form id="preferences-form" method="post" action="{{ url_for('pages.find') }}" data-questionnaire>
+    <div class="progress-row"><span id="step-count">Step 1 of 5</span><span id="step-percent">20%</span></div>
+    <div id="step-progress" class="progress-track" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="Step 1 of 5"><div id="step-progress-fill" class="progress-fill"></div></div>
+    <div id="question-steps">
+      <fieldset class="question-step" data-step="budget" aria-describedby="budget-help">
+        <legend class="wizard-title" tabindex="-1">What’s your monthly housing budget?</legend>
+        <p class="wizard-sub" id="budget-help">Your individual monthly maximum, including applicable established mandatory monthly charges.</p>
+        <div class="answer-grid">
+          {% for cents, label in budgets %}<label class="answer-choice"><input type="radio" name="budget_cents" value="{{ cents }}" required><span class="answer"><span>Up to {{ label }}</span><span class="check" aria-hidden="true">✓</span></span></label>{% endfor %}
+        </div>
+        <p class="field-error" data-error-for="budget_cents" hidden>Select an individual monthly budget to continue.</p>
+      </fieldset>
+      <fieldset class="question-step" data-step="distance" aria-describedby="distance-help">
+        <legend class="wizard-title" tabindex="-1">How close would you like to live to campus?</legend><p class="wizard-sub" id="distance-help">Distance is flexible by default. You can make it a must-have.</p>
+        <div class="answer-grid">
+          {% for value, label in distances %}<label class="answer-choice"><input type="radio" name="distance_miles" value="{{ value }}"><span class="answer"><span>{{ label }}</span><span class="check" aria-hidden="true">✓</span></span></label>{% endfor %}
+          <label class="answer-choice"><input type="radio" name="distance_miles" value=""><span class="answer"><span>No preference</span><span class="check" aria-hidden="true">✓</span></span></label>
+        </div>
+        <details class="adv"><summary>Preference flexibility</summary><label class="checkbox-label"><input type="checkbox" name="distance_required" data-requires="distance_miles"> Treat distance as a must-have</label></details>
+      </fieldset>
+      <fieldset class="question-step" data-step="bedrooms" aria-describedby="bedrooms-help">
+        <legend class="wizard-title" tabindex="-1">How many bedrooms would you prefer?</legend><p class="wizard-sub" id="bedrooms-help">We’ll note your ideal layout. You can make it a must-have.</p>
+        <div class="answer-grid">
+          {% for value, label in counts %}<label class="answer-choice"><input type="radio" name="bedrooms" value="{{ value }}"><span class="answer"><span>{{ label }} {{ 'bedroom' if label == '1' else 'bedrooms' }}</span><span class="check" aria-hidden="true">✓</span></span></label>{% endfor %}
+          <label class="answer-choice"><input type="radio" name="bedrooms" value=""><span class="answer"><span>No preference</span><span class="check" aria-hidden="true">✓</span></span></label>
+        </div>
+        <details class="adv"><summary>Preference flexibility</summary><label class="checkbox-label"><input type="checkbox" name="bedrooms_required" data-requires="bedrooms"> Treat bedroom count as a must-have</label></details>
+      </fieldset>
+      <fieldset class="question-step" data-step="bathrooms" aria-describedby="bathrooms-help">
+        <legend class="wizard-title" tabindex="-1">How many bathrooms would you prefer?</legend><p class="wizard-sub" id="bathrooms-help">We’ll note your ideal layout. You can make it a must-have.</p>
+        <div class="answer-grid">
+          {% for value, label in counts %}<label class="answer-choice"><input type="radio" name="bathrooms" value="{{ value }}"><span class="answer"><span>{{ label }} {{ 'bathroom' if label == '1' else 'bathrooms' }}</span><span class="check" aria-hidden="true">✓</span></span></label>{% endfor %}
+          <label class="answer-choice"><input type="radio" name="bathrooms" value=""><span class="answer"><span>No preference</span><span class="check" aria-hidden="true">✓</span></span></label>
+        </div>
+        <details class="adv"><summary>Preference flexibility</summary><label class="checkbox-label"><input type="checkbox" name="bathrooms_required" data-requires="bathrooms"> Treat bathroom count as a must-have</label></details>
+      </fieldset>
+      <fieldset class="question-step" data-step="amenities" aria-describedby="amenities-help">
+        <legend class="wizard-title" tabindex="-1">Which amenities matter to you?</legend><p class="wizard-sub" id="amenities-help">Select any that you care about, or continue without choosing.</p>
+        <div class="answer-grid">
+          {% for code, label in amenities %}<label class="answer-choice"><input type="checkbox" name="amenities" value="{{ code }}"><span class="answer"><span>{{ label }}</span><span class="check" aria-hidden="true">✓</span></span></label>{% endfor %}
+        </div>
+        <details class="adv"><summary>Must-have amenities</summary><p>Select amenities above, then choose which ones are must-haves.</p><div class="mandatory-list">{% for code, label in amenities %}<label class="checkbox-label mandatory-option" data-mandatory-for="{{ code }}" hidden><input type="checkbox" name="mandatory_amenities" value="{{ code }}"> {{ label }} is a must-have</label>{% endfor %}</div></details>
+      </fieldset>
+    </div>
+    <div class="wizard-actions"><button type="button" class="secondary" data-previous disabled>Back</button><button type="button" class="primary" data-next>Continue</button></div>
+    <p id="wizard-error" class="field-error" role="alert" aria-live="assertive" tabindex="-1" hidden></p>
+    <p id="submission-status" class="prototype-label" role="status" aria-live="polite" hidden></p>
+    <p class="prototype-label">Your answers stay in this browser session. You can go back and edit them.</p>
+  </form>
+  <noscript><p class="field-error">Enable JavaScript to send your answers securely to the local recommendation service.</p></noscript>
+</div>
+{% endblock %}

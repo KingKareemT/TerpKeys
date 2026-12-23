@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" role="img" aria-labelledby="title">
+<title id="title">Illustrated apartment building</title>
+<rect width="560" height="380" fill="#f5eeeb"/><path d="M0 302 560 277v103H0z" fill="#d9c7bc"/><path d="M0 333 560 302v78H0z" fill="#f4d577"/>
+<path d="m66 105 219-67 164 55v243l-209 24-174-15z" fill="#d9c7bc"/><path d="m66 105 219-67 164 55-209 65z" fill="#ad2338"/><path d="m66 105 174 53v202L66 345z" fill="#ad2338" opacity=".75"/><path d="m240 158 209-65v243l-209 24z" fill="#d9c7bc"/>
+<g fill="#f7faf8" opacity=".82"><path d="M100 115h29v40h-29zm55-17h29v40h-29zm55-17h29v40h-29zm100 79h29v40h-29zm55-18h29v40h-29zM100 178h29v40h-29zm55 0h29v40h-29zm55 0h29v40h-29zm100 62h29v40h-29zm55-18h29v40h-29zM100 241h29v40h-29zm55 0h29v40h-29zm55 0h29v40h-29zm100 62h29v40h-29zm55-18h29v40h-29z"/></g>
+<path d="M252 349v-57h65v56m13-3v-61h63v59" fill="#ad2338"/><circle cx="48" cy="250" r="57" fill="#ad2338"/><path d="M44 250h7v111h-7z" fill="#8d8675"/><circle cx="490" cy="282" r="58" fill="#ad2338"/><path d="M486 278h7v100h-7z" fill="#8d8675"/>
+</svg>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} · {{ item.floor_plan }}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='results.js') }}" defer></script>
+<script src="{{ url_for('static', filename='listing.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="container listing-shell" data-mode="{{ 'demo' if demo else 'real' }}" data-offer-id="{{ item.offer_id }}" data-demo="{{ 'true' if demo else 'false' }}">
+  <header class="page-head">
+    <span class="eyebrow">{% if demo %}Fictional demonstration listing{% else %}Reviewed housing information{% endif %}</span>
+    <h1>{{ item.name }}</h1>
+    <p>{{ item.floor_plan }}</p>
+  </header>
+  {% if item.fictional %}<p class="listing-notice">Fictional demonstration record. It is not a real property or leasing opportunity.</p>{% endif %}
+  <div class="detail-grid">
+    <div class="detail-image">{% if item.fictional %}<img src="{{ url_for('static', filename='building.svg') }}" alt="Illustrative apartment building artwork">{% else %}<div class="property-image-placeholder">Property image unavailable</div>{% endif %}</div>
+    <div>
+      <h2 class="listing-price">{{ item.base_label }}</h2>
+      <p>Advertised basis: {{ item.basis }}. {{ item.total_label }}</p>
+      {% if item.basis == 'whole unit' and not demo %}<p>The advertised rent covers the entire unit. Individual monthly cost is unknown.</p>{% endif %}
+      <div class="detail-meta">
+        {% if item.distance %}<span class="summary-chip">{{ item.distance }} from campus</span>{% endif %}
+        <span class="summary-chip">{{ item.bedrooms if item.bedrooms is not none else 'Unknown' }} bedrooms</span>
+        <span class="summary-chip">{{ item.bathrooms if item.bathrooms is not none else 'Unknown' }} bathrooms</span>
+        <span class="summary-chip">{{ item.square_feet if item.square_feet is not none else 'Unknown' }} sq ft</span>
+      </div>
+      {% if item.address %}<p>{{ item.address }}</p>{% else %}<p>Address not recorded or verified.</p>{% endif %}
+      {% if item.distance_disclosure %}<p class="fine-print">{{ item.distance_disclosure }}</p>{% elif item.fictional %}<p class="fine-print">Fictional sample distance; not a verified measurement.</p>{% endif %}
+      <section class="detail-section"><h2>Availability</h2><p>{{ item.availability or 'Availability is unknown and has not been verified as live.' }}{% if item.availability_verified %} (recorded {{ item.availability_verified }}, confirm with the property){% endif %}</p></section>
+      <section class="detail-section">
+        <h2>Community amenities</h2>
+        {% if item.community_amenities %}<ul>{% for amenity in item.community_amenities %}<li>{{ amenity.name }}: {{ amenity.presence }}</li>{% endfor %}</ul>{% else %}<p>No community amenity observations are recorded; this does not mean amenities are absent.</p>{% endif %}
+      </section>
+      <section class="detail-section">
+        <h2>Floor-plan amenities</h2>
+        {% if item.floor_plan_amenities %}<ul>{% for amenity in item.floor_plan_amenities %}<li>{{ amenity.name }}: {{ amenity.presence }}</li>{% endfor %}</ul>{% else %}<p>Floor-plan amenities are unknown.</p>{% endif %}
+        <p>Furnishing: {{ item.furnished }}</p>
+      </section>
+      <section class="detail-section">
+        <h2>Pricing and fees</h2>
+        {% for reason in item.financial_reasons %}<p>{{ reason }}</p>{% endfor %}
+        {% if item.starting %}<p>Published starting amount: {{ item.starting }} per month. Exact rent needs confirmation.</p>{% endif %}
+        {% if item.fee_review %}<p>Mandatory-fee review: {{ item.fee_review }}</p>{% endif %}
+        {% if item.fees %}<ul>{% for fee in item.fees %}<li>{{ fee.name }}: {{ fee.amount or 'Amount unknown' }}; {{ fee.frequency }}, {{ fee.scope }}, {{ fee.mandatory }}, {{ fee.inclusion }}, {{ fee.applicability }}{% if fee.evidence_date %}; verified {{ fee.evidence_date }}{% endif %}</li>{% endfor %}</ul>{% else %}<p>Fee records are unavailable or no applicable fees are recorded. Missing fee information does not establish that fees are zero.</p>{% endif %}
+        {% for issue in item.financial_issues %}<p>{{ issue }}</p>{% endfor %}
+        {% if item.price_verified %}<p class="fine-print">Price evidence verified {{ item.price_verified }}. This does not guarantee current availability.</p>{% endif %}
+        {% if item.fictional %}<p>Illustrative amounts only. Fees and full affordability have not been verified.</p>{% endif %}
+      </section>
+      <section class="detail-section">
+        <h2>Leasing contact</h2>
+        {% if item.fictional_contact_note %}<p>Contact actions are unavailable for fictional demonstration records. No real leasing office or contact is represented.</p>
+        {% else %}
+          {% if item.source_url %}<p>TerpKeys is independent and is not partnered with the property.</p><p><a class="secondary" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Visit official property website (opens external site)</a></p>{% endif %}
+          {% if item.contact_phone %}<p><a href="tel:{{ item.contact_phone }}">Call verified leasing number</a></p>{% endif %}
+          {% if not item.source_url and not item.contact_phone %}<p>No verified leasing contact is available for this listing.</p>{% endif %}
+        {% endif %}
+        <p class="fine-print">Confirm current rent, mandatory fees, availability, lease terms, and rental basis directly with the property.</p>
+      </section>
+      <div class="detail-actions">
+        <a class="secondary" href="/results">Return to recommendations</a>
+        <button class="primary" type="button" aria-pressed="false" data-add-compare="{{ item.offer_id }}">Add to comparison</button>
+      </div>
+      <p id="listing-status" class="prototype-label" role="status" aria-live="polite"></p>
+      <form id="listing-compare-form" action="{{ url_for('listings.compare') }}" method="post" hidden>
+        <input type="hidden" name="preferences" value="">
+        <div id="listing-compare-ids"></div>
+      </form>
+      <button class="secondary" type="submit" disabled form="listing-compare-form">Compare selected</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

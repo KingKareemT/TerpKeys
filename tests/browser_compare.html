@@ -1,0 +1,239 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Local comparison browser check</title>
+<pre id="out">Running</pre><iframe title="Test application" width="1000" height="800"></iframe>
+<script>
+(async () => {
+  const frame = document.querySelector('iframe');
+  const doc = () => frame.contentDocument;
+  const el = selector => doc().querySelector(selector);
+  const all = selector => [...doc().querySelectorAll(selector)];
+  const checks = [];
+  function check(value, name) {
+    if (!value) throw Error(name);
+    checks.push(name);
+  }
+  const load = action => new Promise(resolve => {
+    frame.addEventListener('load', resolve, {once:true});
+    action();
+  });
+  const go = path => load(() => { frame.src = path; });
+  const choice = () => all('[data-compare-listing]');
+  const submit = () => el('[form="listing-compare-form"]');
+  const prefs = {budget_cents:120000, distance_miles:1, bedrooms:2, bathrooms:2,
+    amenities:[], mandatory_amenities:[], distance_required:false, bedrooms_required:false, bathrooms_required:false};
+  const cache = 'terpkeys.recommendations.v1', selection = 'terpkeys.compare.v2';
+  function responsive(name) {
+    const controls = all('a,button,input,summary').filter(node => node.getClientRects().length && !node.disabled);
+    check(controls.every(node => node.getAttribute('aria-label') || node.textContent.trim() ||
+      (node.labels && node.labels.length)), name + ' control names');
+    for (const width of [1440,1024,768,390,320]) {
+      frame.width = width;
+      check(doc().documentElement.scrollWidth <= frame.contentWindow.innerWidth,
+        name + ' reflow ' + width);
+    }
+    frame.width = 1000;
+  }
+  function pick(name, value) { el('[name="'+name+'"][value="'+value+'"]').click(); }
+  function independentExplanations() {
+    // Use the real B/E recommendations from the $1500 laundry search.
+    const cards = [...el('.result-grid').querySelectorAll('.recommendation-card')];
+    check(cards.length === 2, 'explanation layout has two actual recommendations');
+    const details = cards.map(card => card.querySelector('.result-explanations'));
+    const near = (a,b) => Math.abs(a-b) <= 1;
+    const anchors = ['.card-image', '.listing-card-actions', '.result-card-heading h3',
+      '.result-price', '.result-facts', '.result-amenities', '.result-financial',
+      '.result-explanations summary'];
+    function measure(card) {
+      const box = card.getBoundingClientRect();
+      return {top:box.top, left:box.left, height:box.height, width:box.width,
+        anchors:anchors.map(selector => {
+          const rect = card.querySelector(selector).getBoundingClientRect();
+          return [rect.top-box.top, rect.left-box.left, rect.width, rect.height];
+        })};
+    }
+    function setOpen(states) {
+      details.forEach((detail,i) => {
+        if (detail.open !== states[i]) detail.querySelector('summary').click();
+      });
+    }
+    for (const width of [1440,1024,768,390,320]) {
+      frame.width = width;
+      setOpen([false,false]);
+      const baseline = cards.map(measure);
+      const columns = frame.contentWindow.getComputedStyle(el('.result-grid'))
+        .gridTemplateColumns.split(' ').length;
+      check(all('.result-explanations').every(detail => !detail.open) &&
+        columns === (width > 900 ? 3 : width > 680 ? 2 : 1) &&
+        (width > 680 ? near(baseline[0].top,baseline[1].top) && baseline[1].left > baseline[0].left
+          : near(baseline[0].left,baseline[1].left) && baseline[1].top >= baseline[0].top+baseline[0].height),
+        'collapsed card layout at ' + width);
+      const expandedHeights = [];
+      for (const [name,states] of [['first only',[true,false]], ['second only',[false,true]],
+                                  ['both',[true,true]], ['collapsed again',[false,false]]]) {
+        setOpen(states);
+        const current = cards.map(measure);
+        check(details.every((detail,i) => detail.open === states[i]),
+          name + ' independent disclosure state at ' + width);
+        check(current.every((box,i) => states[i] ? box.height > baseline[i].height + 1 &&
+          (expandedHeights[i] === undefined || near(box.height,expandedHeights[i]))
+          : near(box.height,baseline[i].height)),
+          name + ' card heights at ' + width + ' (baseline ' +
+          baseline.map(box=>box.height).join('/') + ', current ' + current.map(box=>box.height).join('/') + ')');
+        current.forEach((box,i) => { if (states[i]) expandedHeights[i] = box.height; });
+        // Mobile cards below the expanded card move down in normal document flow;
+        // their heights and all positions relative to their own card must stay fixed.
+        check(current.every((box,i) => near(box.width,baseline[i].width) &&
+          (width <= 680 || near(box.top,baseline[i].top)) &&
+          box.anchors.every((rect,j) => rect.every((value,k) => near(value,baseline[i].anchors[j][k])))) &&
+          (name !== 'collapsed again' || current.every((box,i) => near(box.top,baseline[i].top))),
+          name + ' artwork actions names prices and summaries stay anchored at ' + width);
+        check(doc().documentElement.scrollWidth <= frame.contentWindow.innerWidth,
+          name + ' explanation reflow at ' + width);
+      }
+    }
+    frame.width = 1000;
+  }
+  function next() { el('[data-next]').click(); }
+  function cachedNames() {
+    return JSON.parse(sessionStorage.getItem(cache)).response.categories.map(
+      group => group.results.map(row => row.name.replace('Apartment ', '')).join(''));
+  }
+  function ratio(a,b) {
+    const lum = rgb => rgb.map(x=> x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+      .reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);
+    return (Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+  }
+  try {
+    sessionStorage.clear();
+    await go('/');
+    check(el('.brand').textContent.includes('TerpKeys') && el('footer').textContent.includes('independent'),
+      'homepage branding and independence');
+    const style = frame.contentWindow.getComputedStyle;
+    const primary = el('.hero-actions .primary');
+    primary.focus();
+    check(style(primary).outlineStyle !== 'none' && style(primary).outlineColor === 'rgb(40, 125, 180)',
+      'visible primary focus style');
+    check(frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      style(primary).transitionDuration==='0s', 'reduced motion honored');
+    responsive('homepage');
+    await load(() => el('.hero-actions a').click());
+    next();
+    check(!el('#wizard-error').hidden && doc().activeElement.name==='budget_cents', 'budget validation and focus');
+    pick('budget_cents',120000); next();
+    pick('distance_miles',1);
+    el('[name="distance_required"]').click();
+    check(el('[name="distance_required"]').checked, 'distance must-have');
+    el('[name="distance_required"]').click();
+    next(); pick('bedrooms',2); next(); pick('bathrooms',2); next();
+    el('[data-previous]').click();
+    check(el('[name="bathrooms"]:checked').value==='2','previous preserves answers');
+    next();
+    responsive('questionnaire');
+    check(all('.question-step').filter(s=>!s.hidden).length===1 && doc().activeElement.tagName==='LEGEND',
+      'single step and focus movement');
+    await load(next);
+    check(JSON.stringify(cachedNames())===JSON.stringify(['B','CDAG','HF','']), '$1200 exact ordering');
+    check(el('#preferences-summary').textContent.includes('1,200'),'preference summary');
+    const explanation=el('.result-explanations summary'); explanation.click();
+    check(explanation.parentElement.open,'expand explanations');
+    responsive('results');
+    await load(()=>all('a[href^="/apartments/"]')[0].click());
+    check(el('h1').textContent==='Apartment B' && doc().body.textContent.includes('1,190.00'),'B identity and rent');
+    check(!el('a[href^="tel:"]') && doc().body.textContent.includes('No real leasing office'),'fictional contact');
+    responsive('details');
+    el('h1').textContent='LongSyntheticCommunityName'.repeat(14);
+    el('.page-head p').textContent='LongSyntheticFloorPlan'.repeat(15);
+    responsive('long detail name');
+    await load(()=>el('a[href="/results"]').click());
+    choice()[0].click();choice()[1].click();
+    await load(()=>submit().click());
+    check(all('[data-remove-compare]').length===2,'B C comparison');
+    responsive('comparison');
+    check(el('table[aria-label]') && el('th[scope="row"]') && el('th[scope="col"]'),'table semantics');
+    await load(()=>el('a[href="/results"]').click());
+    // H is obtained from the actual third group.
+    const wholeId=JSON.parse(sessionStorage.getItem(cache)).response.categories[2].results[0].offer_id;
+    choice().find(c=>c.value===String(wholeId)).click();
+    await load(()=>submit().click());
+    check(doc().body.textContent.includes('Apartment H') && doc().body.textContent.includes('individual monthly cost has not been established'),
+      'B C H whole-unit disclosure');
+    await go('/find');
+    check(el('[name="budget_cents"]:checked').value==='120000','saved answers after comparison');
+    el('[data-previous]').click();el('[data-previous]').click();el('[data-previous]').click();el('[data-previous]').click();
+    pick('budget_cents',150000); next(); next(); next(); next();
+    pick('amenities','in_unit_laundry');
+    await load(next);
+    check(JSON.stringify(cachedNames())===JSON.stringify(['BE','DACG','HF','']), '$1500 laundry ordering');
+    independentExplanations();
+    await go('/find');
+    for(let i=0;i<4;i++) el('[data-previous]').click();
+    next(); pick('distance_miles',''); next(); pick('bedrooms',''); next(); pick('bathrooms',''); next();
+    await load(next);
+    const noPrefs=JSON.parse(sessionStorage.getItem(cache)).response.preferences;
+    check(noPrefs.distance_miles===null && noPrefs.bedrooms===null && noPrefs.bathrooms===null,'no preference values');
+    sessionStorage.setItem('terpkeys.preferences.v1', JSON.stringify({amenities:42, mandatory_amenities:{bad:true}}));
+    await go('/find');
+    check(all('.question-step').filter(s=>!s.hidden).length===1,'malformed answers recover');
+    check(ratio([255,255,255],[226,24,51])>=4.5 && ratio([96,96,96],[247,247,247])>=4.5,
+      'primary and muted text contrast');
+    check(ratio([40,125,180],[255,255,255])>=3 && ratio([40,125,180],[23,23,23])>=3,'blue focus contrast');
+    const response = await (await fetch('/api/recommendations', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(prefs)
+    })).json();
+    const save = (mode=response.mode, savedAt=Date.now()) => {
+      sessionStorage.setItem(cache, JSON.stringify({savedAt,response:{...response,mode}}));
+      sessionStorage.setItem('terpkeys.preferences.v1', JSON.stringify(prefs));
+    };
+    save();
+    await go('/results');
+    check(submit().disabled, 'empty selection');
+    choice()[0].click();
+    check(submit().disabled, 'one selected');
+    await load(() => all('a[href^="/apartments/"]')[1].click());
+    el('[data-add-compare]').click();
+    check(!submit().disabled, 'add second from details');
+    await load(() => el('a[href="/results"]').click());
+    check(choice()[0].checked && choice()[1].checked, 'selection survived navigation');
+    choice()[2].click();
+    choice()[3].click();
+    check(!choice()[3].checked && choice()[2].checked && el('#listing-status').textContent.includes('fourth'), 'fourth rejected');
+    await load(() => submit().click());
+    check(all('[data-remove-compare]').length === 3, 'three comparison columns');
+    for (const width of [390,320]) {
+      frame.width = width;
+      const table = el('.compare-table-wrap');
+      check(doc().documentElement.scrollWidth <= frame.contentWindow.innerWidth &&
+        table.scrollWidth > table.clientWidth, 'table-only horizontal scroll at ' + width);
+    }
+    await load(() => el('[data-remove-compare]').click());
+    check(all('[data-remove-compare]').length === 2, 'remove one and recompute');
+    await load(() => el('[data-remove-compare]').click());
+    check(choice().filter(c => c.checked).length === 1, 'one remains on results');
+    choice()[3].click();
+    check(!submit().disabled, 'replacement added');
+    await go('/find');
+    el('[name="budget_cents"][value="90000"]').click();
+    check(!sessionStorage.getItem(selection) && !sessionStorage.getItem(cache), 'answer edit clears selection');
+    save(); await go('/results'); choice()[0].click(); choice()[1].click();
+    await go('/find');
+    await load(() => el('[data-questionnaire]').requestSubmit());
+    check(choice().length > 1 && submit().disabled && !choice().some(c => c.checked), 'new search clears previous selection');
+    sessionStorage.setItem(selection,'bad'); await go('/results');
+    check(submit().disabled && !sessionStorage.getItem(selection), 'malformed shortlist cleared');
+    for (const invalidate of [() => save('demo',Date.now()-901000), () => save('real'),
+                              () => sessionStorage.setItem(cache,'{')]) {
+      save(); await go('/results'); choice()[0].click(); choice()[1].click();
+      invalidate(); await go('/apartments/'+response.categories[0].results[0].offer_id);
+      check(submit().disabled && el('[data-add-compare]').disabled && !sessionStorage.getItem(selection),
+        'invalid result context blocks detail selection');
+    }
+    save(); await go('/results');
+    frame.contentWindow.Storage.prototype.setItem = () => { throw Error('test storage blocked'); };
+    choice()[0].click();
+    check(submit().disabled && choice().every(c => c.disabled) &&
+      el('#listing-status').textContent.includes('tab storage'), 'blocked storage disables controls');
+    document.getElementById('out').textContent = 'PASS ('+checks.length+' checks): '+checks.join(', ');
+  } catch (error) { document.getElementById('out').textContent='FAIL after '+checks.join(', ')+': '+error; }
+})();
+</script>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}Your Key to Off-Campus Living{% endblock %} · TerpKeys</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% block scripts %}<script src="{{ url_for('static', filename='questionnaire.js') }}" defer></script>{% endblock %}
+</head>
+<body>
+  <div class="topbar">{% if demo %}FICTIONAL DEMONSTRATION MODE · SAMPLE DATA ONLY{% else %}UMD OFF-CAMPUS HOUSING · REAL DATA MODE{% endif %}</div>
+  <header class="header">
+    <div class="container head-inner">
+      <a class="brand" href="{{ url_for('pages.home') }}" aria-label="TerpKeys home"><span class="brandmark" aria-hidden="true">T</span>TerpKeys</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a class="nav-secondary" href="{{ url_for('pages.home') }}#how-it-works">How it works</a>
+        <a class="primary small" href="{{ url_for('pages.find') }}">Find housing</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><a class="brand footer-brand" href="{{ url_for('pages.home') }}"><span class="brandmark" aria-hidden="true">T</span>TerpKeys</a><small>Designed for student housing discovery around UMD.</small></div>
+      <small>TerpKeys is an independent project, not affiliated with or endorsed by the University of Maryland.{% if demo %}<br>Any demonstration information is fictional.{% endif %}</small>
+    </div>
+  </footer>
+</body>
+</html>

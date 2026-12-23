@@ -1,0 +1,53 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+
+# Local AI models
+models/
+*.gguf
+*.safetensors
+
+# Temporary data and caches
+data/raw/
+data/cache/
+data/staging/
+cache/
+temp/
+*.log
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Internal staging verification output
+docs/staging-verification.json

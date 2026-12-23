@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Compare listings{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='results.js') }}" defer></script>
+<script src="{{ url_for('static', filename='listing.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="container listing-shell" data-compare-page data-mode="{{ 'demo' if demo else 'real' }}" {% if refresh %}data-refresh-search{% endif %}>
+  <header class="page-head"><span class="eyebrow">{% if demo %}Fictional demonstration{% else %}Reviewed housing information{% endif %}</span><h1>Compare apartments</h1><p>Side-by-side details for the listing offers you selected.</p></header>
+  {% if error %}<a class="primary small" href="/find">Review answers and search again</a>{% endif %}
+  {% if error %}<div class="form-errors" role="alert">{{ error }}</div>{% endif %}
+  {% if not items %}<p class="pending-message">Choose two or three eligible listings from your current recommendations. Prices with different rental bases are not directly comparable.</p>
+  {% else %}
+  <p class="listing-notice">Confirm current rent, fees, availability, lease terms, and rental basis with each property. Whole-unit and individual prices use different rental bases.</p>
+  <div class="compare-table-wrap" role="region" aria-label="Apartment comparison" tabindex="0">
+    <table class="compare-table" aria-label="Selected rental offers"><thead><tr><th scope="col">Feature</th>{% for item in items %}<th scope="col"><a href="{{ url_for('listings.apartment_detail', offer_id=item.offer_id) }}">{{ item.name }}<br>{{ item.floor_plan }}</a><br><button class="secondary small" type="button" aria-label="Remove {{ item.name }}, {{ item.floor_plan }}, offer {{ item.offer_id }}" data-remove-compare="{{ item.offer_id }}">Remove</button></th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><th scope="row">Community</th>{% for x in items %}<td>{{ x.name }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Floor plan / offer</th>{% for x in items %}<td>{{ x.floor_plan }} · #{{ x.offer_id }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Address</th>{% for x in items %}<td>{{ x.address or 'Unknown' }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Bedrooms</th>{% for x in items %}<td>{{ x.bedrooms if x.bedrooms is not none else 'Unknown' }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Bathrooms</th>{% for x in items %}<td>{{ x.bathrooms if x.bathrooms is not none else 'Unknown' }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Square feet</th>{% for x in items %}<td>{{ x.square_feet if x.square_feet is not none else 'Unknown' }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Distance</th>{% for x in items %}<td>{{ x.distance or 'Unknown' }}{% if x.distance_disclosure %}<br>{{ x.distance_disclosure }}{% elif x.fictional %}<br>Fictional sample distance{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Advertised rent</th>{% for x in items %}<td>{{ x.base_label }}<br>Basis: {{ x.basis }}{% if x.starting %}<br>Starting amount: {{ x.starting }}{% endif %}{% if x.price_verified %}<br>Price evidence: {{ x.price_verified }}{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Individual affordability / total</th>{% for x in items %}<td>{% if x.basis == 'whole unit' and not x.fictional %}Entire unit: {{ x.total_label }}<br>Individual cost unknown.{% else %}{{ x.total_label }}{% endif %}
+        {% for reason in x.financial_reasons %}<br>{{ reason }}{% endfor %}{% if x.financial_issues %}<ul>{% for issue in x.financial_issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Fees and charges</th>{% for x in items %}<td>{% if x.fees %}<ul>{% for fee in x.fees %}<li>{{ fee.name }}: {{ fee.amount or 'Unknown amount' }}; {{ fee.frequency }}; mandatory {{ fee.mandatory }}; {{ fee.applicability }}, {{ fee.scope }}, {{ fee.inclusion }}{% if fee.evidence_date %} ({{ fee.evidence_date }}){% endif %}</li>{% endfor %}</ul>{% else %}No verified fee record{% endif %}{% if x.fee_review %}<br>Reviewed {{ x.fee_review }}{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Community amenities</th>{% for x in items %}<td>{% if x.community_amenities %}<ul>{% for a in x.community_amenities %}<li>{{ a.name }}: {{ a.presence }}</li>{% endfor %}</ul>{% else %}Unknown{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Floor-plan amenities</th>{% for x in items %}<td>{% if x.floor_plan_amenities %}<ul>{% for a in x.floor_plan_amenities %}<li>{{ a.name }}: {{ a.presence }}</li>{% endfor %}</ul>{% else %}Unknown{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Furnishing</th>{% for x in items %}<td>{{ x.furnished }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Availability</th>{% for x in items %}<td>{{ x.availability or 'Unknown; not a live availability claim' }}{% if x.availability_verified %} (recorded {{ x.availability_verified }}){% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Official source / contact</th>{% for x in items %}<td>{% if x.fictional %}Fictional record; no real leasing office or verified contact exists.{% else %}
+        {% if x.source_url %}<a href="{{ x.source_url }}" target="_blank" rel="noopener noreferrer">Official website (external)</a>{% endif %}
+        {% if x.contact_phone %}<br><a href="tel:{{ x.contact_phone }}">Verified leasing phone</a>{% endif %}
+        {% if not x.source_url and not x.contact_phone %}No verified contact recorded{% endif %}
+        {% endif %}</td>{% endfor %}</tr>
+    </tbody></table>
+  </div>
+  {% endif %}
+  <form id="listing-compare-form" action="{{ url_for('listings.compare') }}" method="post" hidden><input type="hidden" name="preferences" value=""><div id="listing-compare-ids"></div></form>
+  <div class="detail-actions"><a class="secondary" href="/results">Back to recommendations</a><button class="secondary" type="submit" disabled form="listing-compare-form">Update comparison</button></div>
+  <p id="listing-status" role="status" aria-live="polite" class="prototype-label"></p>
+</div>
+{% endblock %}

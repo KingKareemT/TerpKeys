@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your recommendations{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='results.js') }}" defer></script>
+<script src="{{ url_for('static', filename='listing.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="container results-shell" id="results-page" data-mode="{{ 'demo' if demo else 'real' }}">
+  <header class="page-head">
+    <span class="eyebrow">{% if demo %}Fictional demonstration{% else %}Reviewed housing information{% endif %}</span>
+    <h1>Your recommendations</h1>
+    <p id="results-disclaimer" class="results-disclaimer">{% if demo %}Illustrative examples only. They are fictional and do not establish real housing costs.{% else %}Recommendations use approved records from the configured local database.{% endif %}</p>
+  </header>
+  <section class="results-preferences" aria-labelledby="preferences-title">
+    <div class="results-preferences-copy">
+      <h2 id="preferences-title">Your preferences</h2>
+      <div id="preferences-summary" class="results-summary" aria-live="polite"></div>
+    </div>
+    <a class="primary small edit-answers" href="{{ url_for('pages.find') }}">Edit answers</a>
+  </section>
+  <p class="results-global-disclosure">Confirm current pricing, fees, availability, and lease terms with the property before making a decision.</p>
+  <div id="results-error" class="form-errors" role="alert" tabindex="-1" hidden></div>
+  <form id="listing-compare-form" action="{{ url_for('listings.compare') }}" method="post" hidden>
+    <input type="hidden" name="preferences" value="">
+    <div id="listing-compare-ids"></div>
+  </form>
+  <div id="results-groups" aria-live="polite"></div>
+  <div id="comparison-tray" class="comparison-tray" hidden aria-live="polite">
+    <span id="listing-status" role="status">0 of 3 listings selected</span>
+    <button type="submit" disabled form="listing-compare-form">Compare selected</button>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Find your fit{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+      <span class="eyebrow">Made for UMD students · Off-campus housing</span>
+      <h1 id="hero-title">Find a place that <em>fits.</em></h1>
+      <p>Tell us what matters to you. We’ll help you narrow down your off-campus housing options in a few simple steps.</p>
+      <div class="hero-actions">
+        <a class="primary" href="{{ url_for('pages.find') }}">Find my apartment</a>
+        <a class="secondary" href="#how-it-works">How it works</a>
+      </div>
+      <div class="hero-meta"><span class="dot" aria-hidden="true"></span>No account needed to explore</div>
+    </div>
+    <div class="hero-art">
+      <img class="hero-sketch" src="{{ url_for('static', filename='building.svg') }}" alt="Illustration of an apartment building">
+      <div class="floating"><b>Housing that works for you</b><span>Budget · Campus distance · Amenities</span></div>
+    </div>
+  </section>
+  <hr class="divider">
+  <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <div class="section-top"><div><span class="eyebrow">Simple from the start</span><h2 id="how-title">Three steps. Less searching.</h2><p>We focus on the questions that matter for student housing near UMD.</p></div></div>
+    <div class="steps">
+      <article class="step-card"><div class="step-index" aria-hidden="true">01</div><h3>Tell us your preferences</h3><p>Answer five quick questions about budget, distance, your ideal layout, and amenities.</p></article>
+      <article class="step-card"><div class="step-index" aria-hidden="true">02</div><h3>Review your matches</h3><p>Your preferences will be compared with housing information reviewed for TerpKeys.</p></article>
+      <article class="step-card"><div class="step-index" aria-hidden="true">03</div><h3>Review recommendations</h3><p>Review available housing information and the details that affect each recommendation.</p></article>
+    </div>
+  </section>
+</div>
+{% endblock %}

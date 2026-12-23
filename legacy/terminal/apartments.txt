@@ -1,0 +1,9 @@
+option_id|community_name|floor_plan|monthly_rent|rent_type|bedrooms|bathrooms|distance_miles|gym|study_rooms|parking|pool|furnished|in_unit_laundry|leasing_phone|leasing_notes
+R01|Apartment A|4 Bed 4 Bath|1120|per_bedroom|4|4|0.25|yes|yes|no|no|yes|yes|301-555-0101|Ask about roommate matching and application fees.
+R02|Apartment B|2 Bed 2 Bath|1190|per_bedroom|2|2|0.45|yes|yes|yes|yes|yes|yes|301-555-0102|Confirm parking costs and the lease start date.
+R03|Apartment C|3 Bed 2 Bath|980|per_bedroom|3|2|0.50|no|yes|yes|no|yes|no|301-555-0103|Ask about shared bathroom arrangements and laundry access.
+R04|Apartment D|4 Bed 2 Bath|890|per_bedroom|4|2|0.85|no|no|yes|no|no|yes|301-555-0104|Confirm furniture requirements and available lease terms.
+R05|Apartment E|2 Bed 2 Bath|1290|per_bedroom|2|2|0.80|yes|yes|yes|yes|yes|yes|301-555-0105|Ask about amenity fees and roommate policies.
+R06|Apartment F|1 Bed 1 Bath|1650|whole_unit|1|1|1.00|yes|no|yes|no|no|yes|301-555-0106|Confirm utility costs and security deposit requirements.
+R07|Apartment G|3 Bed 3 Bath|1050|per_bedroom|3|3|1.40|yes|no|yes|yes|yes|yes|301-555-0107|Ask about transportation and move-in scheduling.
+R08|Apartment H|2 Bed 1 Bath|2250|whole_unit|2|1|2.00|no|no|yes|no|no|yes|301-555-0108|Confirm full-unit leasing terms and occupant responsibilities.
